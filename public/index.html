@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Minnie Game | Minnie Design</title>
+  <meta name="description" content="Play the Minnie Design Christmas game and win!">
+  <meta name="theme-color" content="#ffd9e3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%80%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <button id="musicBtn" class="music-btn" type="button" aria-label="Turn music on or off" aria-pressed="false">
+    <span id="musicIcon">🔇</span><span id="musicLabel">MUSIC OFF</span>
+  </button>
+
+  <main class="app">
+
+    <!-- 1. WELCOME -->
+    <section class="screen active" id="welcome" aria-labelledby="welcomeTitle">
+      <div class="brand">Minnie Design <span class="heart">♡</span></div>
+      <div class="bubble" id="welcomeTitle">Welcome to our Minnie Game!</div>
+      <div class="portrait-wrap">
+        <div class="portrait" data-mood="happy">
+          <img src="assets/minnie.jpg" alt="Minnie waving hello" width="900" height="1200" fetchpriority="high">
+        </div>
+        <div class="wave" aria-hidden="true">👋</div>
+        <span class="orn o1" aria-hidden="true">🎄</span>
+        <span class="orn o2" aria-hidden="true">⭐</span>
+        <span class="orn o3" aria-hidden="true">🎁</span>
+      </div>
+      <button class="btn big pulse" id="playBtn" type="button">LET’S PLAY 🎀</button>
+    </section>
+
+    <!-- 2. PARTICIPANT INFO -->
+    <section class="screen" id="info" aria-labelledby="infoTitle">
+      <div class="card">
+        <h2 id="infoTitle" class="title">About you ✨</h2>
+        <form id="infoForm" novalidate autocomplete="on">
+          <label class="field">
+            <span>Full Name <b class="req">*</b></span>
+            <input id="fName" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Your full name" required>
+            <small class="err" id="eName" role="alert"></small>
+          </label>
+          <label class="field">
+            <span>Instagram Username <b class="req">*</b></span>
+            <input id="fInsta" name="instagram" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@yourusername" required>
+            <small class="err" id="eInsta" role="alert"></small>
+          </label>
+          <label class="field">
+            <span>Phone Number <em>(optional)</em></span>
+            <input id="fPhone" name="phone" type="tel" maxlength="25" autocomplete="tel" inputmode="tel" placeholder="+20 …">
+            <small class="err" id="ePhone" role="alert"></small>
+          </label>
+          <p class="note-pink">Please make sure your information is correct so we can contact you if you win!</p>
+          <button class="btn" type="submit">OKAY</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. OPTIONAL QUESTIONS -->
+    <section class="screen" id="optional" aria-labelledby="optTitle">
+      <div class="card">
+        <h2 id="optTitle" class="title">Just for fun 💗</h2>
+        <p class="grey-note">These questions are just for fun and are NOT part of the winning score.</p>
+        <label class="field">
+          <span class="q-ar" dir="rtl" lang="ar">بتابع minnie design من امتي و عرفتها منين؟</span>
+          <textarea id="opt1" rows="2" maxlength="500" dir="auto" placeholder="Optional"></textarea>
+        </label>
+        <label class="field">
+          <span class="q-ar" dir="rtl" lang="ar">ايه اكتر منتج عجبك ل minnie design؟</span>
+          <textarea id="opt2" rows="2" maxlength="500" dir="auto" placeholder="Optional"></textarea>
+        </label>
+        <button class="btn" id="optContinue" type="button">CONTINUE</button>
+      </div>
+    </section>
+
+    <!-- 4. OFFICIAL QUESTIONS (one per screen, filled by JS) -->
+    <section class="screen" id="quiz" aria-labelledby="qCount">
+      <div class="card">
+        <div class="progress-head"><span id="qCount">Question 1 of 6</span><span id="qPct">1/6</span></div>
+        <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" id="progress"><i id="progressFill"></i></div>
+        <h2 class="q-ar big" id="qText" dir="rtl" lang="ar"></h2>
+        <textarea id="qAnswer" rows="4" maxlength="500" dir="auto" placeholder="Type your answer here…" aria-label="Your answer"></textarea>
+        <div class="row">
+          <button class="btn ghost" id="qBack" type="button">BACK</button>
+          <button class="btn" id="qNext" type="button">NEXT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. READY -->
+    <section class="screen" id="ready" aria-labelledby="readyTitle">
+      <div class="card center">
+        <div class="portrait small"><img src="assets/minnie.jpg" alt="" width="900" height="1200" loading="lazy"></div>
+        <h2 class="title" id="readyTitle">You answered all 6 questions! 🎀</h2>
+        <p class="lead">Ready to see how you did?</p>
+        <div class="alert" id="sendError" role="alert" hidden></div>
+        <button class="btn big pulse" id="resultsBtn" type="button">SHOW MY RESULTS!</button>
+      </div>
+    </section>
+
+    <!-- 6. RESULTS -->
+    <section class="screen" id="results" aria-live="polite">
+      <div class="card center">
+        <div class="mood-bubble" id="moodBubble" aria-hidden="true"></div>
+        <div class="portrait-wrap">
+          <div class="portrait" id="resultPortrait" data-mood="happy">
+            <img src="assets/minnie.jpg" alt="Minnie" width="900" height="1200" loading="lazy">
+            <i class="tear t1"></i><i class="tear t2"></i>
+          </div>
+          <span class="sparkle s1" aria-hidden="true">✨</span>
+          <span class="sparkle s2" aria-hidden="true">✨</span>
+          <span class="sparkle s3" aria-hidden="true">💖</span>
+        </div>
+        <div class="score-badge" id="scoreBadge"></div>
+        <h2 class="title big" id="resTitle"></h2>
+        <p class="res-sub" id="resSub"></p>
+        <p class="lead" id="resText1"></p>
+        <p class="lead" id="resText2"></p>
+        <button class="btn" id="okBtn" type="button">OKAY</button>
+      </div>
+    </section>
+
+    <!-- 7. THANK YOU -->
+    <section class="screen" id="thanks">
+      <div class="card center">
+        <div class="portrait-wrap">
+          <div class="portrait" data-mood="happy">
+            <img src="assets/minnie.jpg" alt="Minnie smiling" width="900" height="1200" loading="lazy">
+          </div>
+          <span class="sparkle s1" aria-hidden="true">✨</span>
+          <span class="sparkle s2" aria-hidden="true">💕</span>
+          <span class="sparkle s3" aria-hidden="true">✨</span>
+        </div>
+        <h2 class="title big">THANK YOU FOR MAKING IT TO THE END! 💕</h2>
+        <p class="lead">Your support means the world to Minnie Design.</p>
+        <p class="lead">Thank you for being part of our little world and for supporting every idea, every design, and every little detail.</p>
+        <p class="lead">Lots of love,</p>
+        <p class="signoff">MINNIE DESIGN 🎀</p>
+      </div>
+      <div class="hearts" id="hearts" aria-hidden="true"></div>
+    </section>
+
+  </main>
+
+  <div class="overlay" id="sending" hidden role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true">🎀</div>
+    <p>Sending your answers…</p>
+  </div>
+
+  <!-- Honeypot lives inside app.js payload field "website"; hidden input for bots -->
+  <div class="hp" aria-hidden="true"><label>Website <input id="hpField" type="text" tabindex="-1" autocomplete="off"></label></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
